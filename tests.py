@@ -1,27 +1,5 @@
 import pytest
 
-from main import BooksCollector
-
-
-@pytest.fixture
-def collector():
-    return BooksCollector()
-
-
-@pytest.fixture
-def collector_with_books(collector):
-    books = {
-        'Дюна': 'Фантастика',
-        'Оно': 'Ужасы',
-        'Шерлок Холмс': 'Детективы',
-        'Корпорация монстров': 'Мультфильмы',
-        'Двенадцать стульев': 'Комедии',
-    }
-    for name, genre in books.items():
-        collector.add_new_book(name)
-        collector.set_book_genre(name, genre)
-    return collector
-
 
 @pytest.mark.parametrize('name', ['Дюна', 'А' * 40])
 def test_add_new_book_valid_name_added_to_books_genre(collector, name):
@@ -51,19 +29,17 @@ def test_set_book_genre_existing_book_and_valid_genre_sets_genre(collector):
     assert collector.get_book_genre('Дюна') == 'Фантастика'
 
 
-@pytest.mark.parametrize(
-    'name, genre',
-    [
-        ('Неизвестная книга', 'Фантастика'),
-        ('Дюна', 'Роман'),
-    ],
-)
-def test_set_book_genre_invalid_data_does_not_set_genre(collector, name, genre):
+def test_set_book_genre_unknown_book_not_added_to_books_genre(collector):
+    collector.set_book_genre('Неизвестная книга', 'Фантастика')
+
+    assert 'Неизвестная книга' not in collector.get_books_genre()
+
+
+def test_set_book_genre_invalid_genre_does_not_set_genre(collector):
     collector.add_new_book('Дюна')
-    collector.set_book_genre(name, genre)
+    collector.set_book_genre('Дюна', 'Роман')
 
     assert collector.get_book_genre('Дюна') == ''
-    assert 'Неизвестная книга' not in collector.get_books_genre()
 
 
 @pytest.mark.parametrize(
